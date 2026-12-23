@@ -10,16 +10,19 @@ import { SoundToggle } from './components/SoundToggle';
 import { StartScreen } from './components/StartScreen';
 import { Table } from './components/Table';
 import { getLegalActions, getTotalPot, isRunout } from './engine/gameState';
+import type { GameState } from './engine/types';
 import { getAdvice } from './game/advice';
 import { describeCurrentHand } from './game/handText';
 import { summarizeResult } from './game/resultText';
+import { describeSave, loadGame } from './game/savedGame';
 import { visibleGame } from './game/session';
 import { useGameSounds, useSoundUnlock } from './game/useGameSounds';
 import { useSession } from './game/useSession';
 import { useStoredFlag } from './game/useStoredFlag';
 
 export function App() {
-  const [isStarted, setStarted] = useState(false);
+  const [save] = useState(loadGame);
+  const [start, setStart] = useState<'resume' | 'new' | null>(null);
   const [assist, toggleAssist] = useStoredFlag('poker.assist');
   const [soundOn, toggleSound] = useStoredFlag('poker.sound');
   useSoundUnlock();
@@ -32,24 +35,30 @@ export function App() {
   };
   return (
     <MotionConfig reducedMotion="user">
-      {isStarted ? (
-        <GameScreen {...settings} />
+      {start ? (
+        <GameScreen {...settings} saved={start === 'resume' ? save : null} />
       ) : (
-        <StartScreen {...settings} onStart={() => setStarted(true)} />
+        <StartScreen
+          {...settings}
+          save={save && describeSave(save)}
+          onResume={() => setStart('resume')}
+          onNewGame={() => setStart('new')}
+        />
       )}
     </MotionConfig>
   );
 }
 
 interface GameScreenProps {
+  readonly saved: GameState | null;
   readonly assist: boolean;
   readonly onToggleAssist: () => void;
   readonly soundOn: boolean;
   readonly onToggleSound: () => void;
 }
 
-function GameScreen({ assist, onToggleAssist, soundOn, onToggleSound }: GameScreenProps) {
-  const { session, act, nextHand } = useSession();
+function GameScreen({ saved, assist, onToggleAssist, soundOn, onToggleSound }: GameScreenProps) {
+  const { session, act, nextHand } = useSession(saved);
   useGameSounds(session, soundOn);
   const [guideOpen, setGuideOpen] = useState(false);
 

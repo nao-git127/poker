@@ -12,10 +12,13 @@ interface StartScreenProps {
   readonly onToggleAssist: () => void;
   readonly soundOn: boolean;
   readonly onToggleSound: () => void;
-  readonly onStart: () => void;
+  /** 前回の続きがあれば、その概要 */
+  readonly save: { readonly hand: number; readonly chips: number } | null;
+  readonly onResume: () => void;
+  readonly onNewGame: () => void;
 }
 
-/** 最初の画面。「はじめる」を押す操作で、ブラウザの音の制限も解除される */
+/** 最初の画面。ここで始める操作によって、ブラウザの音の制限も解除される */
 export function StartScreen(props: StartScreenProps) {
   return (
     <div className="room flex h-dvh p-2 sm:p-4">
@@ -54,14 +57,30 @@ export function StartScreen(props: StartScreenProps) {
               </h1>
               <p className="mt-2 text-sm text-sage">3人のCPUと遊ぶテキサスホールデム</p>
             </div>
-            <button
-              type="button"
-              autoFocus
-              onClick={props.onStart}
-              className="key key-clay min-h-14 w-full rounded-xl text-lg font-bold"
-            >
-              はじめる
-            </button>
+            <div className="flex w-full flex-col items-center gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={props.save ? props.onResume : props.onNewGame}
+                className="key key-clay flex min-h-14 w-full flex-col items-center justify-center rounded-xl leading-tight"
+              >
+                <span className="text-lg font-bold">{props.save ? '続きから' : 'はじめる'}</span>
+                {props.save && (
+                  <span className="text-xs tabular-nums opacity-85">
+                    第{props.save.hand}ハンド・チップ {props.save.chips}
+                  </span>
+                )}
+              </button>
+              {props.save && (
+                <button
+                  type="button"
+                  onClick={props.onNewGame}
+                  className="mt-1 min-h-10 rounded-md px-3 text-sm text-sage hover:text-ivory"
+                >
+                  最初から始める（続きは消えます）
+                </button>
+              )}
+            </div>
             <div className="flex items-center gap-2">
               <AssistToggle on={props.assist} onToggle={props.onToggleAssist} />
               <SoundToggle on={props.soundOn} onToggle={props.onToggleSound} />

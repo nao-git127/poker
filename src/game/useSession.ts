@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react';
-import type { PlayerAction } from '../engine/types';
+import type { GameState, PlayerAction } from '../engine/types';
+import { resumeSession, saveGame } from './savedGame';
 import { createSession, newDeck, planNextStep, reduceSession, type Session } from './session';
 
 export interface SessionControls {
@@ -8,8 +9,14 @@ export interface SessionControls {
   readonly nextHand: () => void;
 }
 
-export function useSession(): SessionControls {
-  const [session, dispatch] = useReducer(reduceSession, null, () => createSession(newDeck()));
+/** saved を渡すとその続きから、null なら新しいゲームを始める。進行は自動で保存する */
+export function useSession(saved: GameState | null): SessionControls {
+  const [session, dispatch] = useReducer(reduceSession, saved, (game) =>
+    game ? resumeSession(game) : createSession(newDeck()),
+  );
+  const { game } = session;
+
+  useEffect(() => saveGame(game), [game]);
 
   useEffect(() => {
     const step = planNextStep(session);
