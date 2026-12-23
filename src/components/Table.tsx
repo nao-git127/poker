@@ -4,6 +4,7 @@ import type { CardId } from '../engine/types';
 import { describeCurrentHand } from '../game/handText';
 import { CARD_RATIO, computeLayout } from '../game/layout';
 import { getTableChips, visibleGame, type Session } from '../game/session';
+import { BOARD_DEAL_INTERVAL, BOARD_FLIP, dealOrder, PAYOUT_DURATION } from '../game/timing';
 import { PlayingCard } from './Card';
 import { AmountTag, BetSpot, ChipStack } from './ChipStack';
 import { Seat } from './Seat';
@@ -93,8 +94,8 @@ function TableContents({
                   width={layout.boardCardWidth}
                   faceUp
                   from={{ x: (2 - i) * cardStep, y: -height * 0.3 }}
-                  dealDelay={i < 3 ? i * 0.09 : 0}
-                  flipDelay={i < 3 ? 0.42 + i * 0.14 : 0.42}
+                  dealDelay={i < 3 ? i * BOARD_DEAL_INTERVAL : 0}
+                  flipDelay={BOARD_FLIP.start + (i < 3 ? i * BOARD_FLIP.interval : 0)}
                   emphasis={highlight.has(card.id) ? 'in-hand' : dimOthers ? 'dimmed' : 'none'}
                 />
               )}
@@ -126,7 +127,11 @@ function TableContents({
                 className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2"
                 initial={{ left: layout.pot.x, top: layout.pot.y, opacity: 1 }}
                 animate={{ left: layout.seats[i].plate.x, top: layout.seats[i].plate.y, opacity: 0 }}
-                transition={{ duration: 0.75, ease: [0.5, 0, 0.2, 1], opacity: { delay: 0.6, duration: 0.2 } }}
+                transition={{
+                  duration: PAYOUT_DURATION,
+                  ease: [0.5, 0, 0.2, 1],
+                  opacity: { delay: PAYOUT_DURATION * 0.8, duration: 0.2 },
+                }}
               >
                 <ChipStack amount={result.payouts[p.id]} size={chipSize} />
               </motion.div>
@@ -155,7 +160,7 @@ function TableContents({
           center={layout.board}
           cardWidth={i === 0 ? layout.humanCardWidth : layout.cpuCardWidth}
           plateWidth={layout.plateWidth}
-          dealOrder={(i - game.dealerIndex + 3) % 4}
+          dealOrder={dealOrder(i, game.dealerIndex)}
           handNumber={game.handNumber}
           isTurn={game.currentPlayerIndex === i}
           isWinner={isRevealed && Boolean(result.payouts[player.id])}

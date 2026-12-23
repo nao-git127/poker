@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { CardId, EvaluatedHand, Player } from '../engine/types';
 import { noteText, plainLabel, type ActionNote } from '../game/actionText';
 import { CARD_RATIO, type BubbleSide, type Point } from '../game/layout';
+import { DEAL_INTERVAL, HUMAN_FLIP, SHOWDOWN_FLIP } from '../game/timing';
 import { PlayingCard } from './Card';
 
 interface SeatProps {
@@ -37,6 +38,7 @@ export function Seat(props: SeatProps) {
   const isHuman = player.kind === 'human';
   const isFolded = player.status === 'folded';
   const faceUp = isHuman || shownHand !== undefined;
+  const flip = isHuman ? HUMAN_FLIP : SHOWDOWN_FLIP;
   const cardHeight = cardWidth * CARD_RATIO;
   // 名札がカードの下端に少し重なる
   const cardsBottom = isHuman ? 26 : 16;
@@ -69,8 +71,8 @@ export function Seat(props: SeatProps) {
               width={cardWidth}
               faceUp={faceUp}
               from={{ x: center.x - at.x, y: center.y - at.y + cardHeight / 2 }}
-              dealDelay={(dealOrder + i * 4) * 0.11}
-              flipDelay={isHuman ? 1.1 + i * 0.16 : 0.1 + i * 0.12}
+              dealDelay={(dealOrder + i * 4) * DEAL_INTERVAL}
+              flipDelay={flip.start + i * flip.interval}
               tilt={isHuman ? (i === 0 ? -3 : 3) : i === 0 ? -5 : 5}
               emphasis={
                 props.highlight.has(card.id) ? 'in-hand' : props.dimOthers && faceUp ? 'dimmed' : 'none'

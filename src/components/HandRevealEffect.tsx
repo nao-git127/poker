@@ -2,12 +2,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import type { HandTier } from '../engine/types';
 import { DENOMINATIONS } from '../game/chips';
+import { ROYAL_PAUSE } from '../game/timing';
 import { Chip } from './ChipStack';
 
 /** 役が強いほど場が暗く沈み、勝負どころに視線が集まる。結果の文字は App 側でこれより手前に置く */
 const DIM: Readonly<Record<HandTier, number>> = { 1: 0, 2: 0.15, 3: 0.3, 4: 0.45, 5: 0.65 };
-/** Tier 5 は一拍おいてからチップが降る */
-const SHOWER_DELAY = 0.15;
 const SHOWER_COUNT = 44;
 
 export function HandRevealEffect({ tier }: { tier: HandTier }) {
@@ -16,7 +15,7 @@ export function HandRevealEffect({ tier }: { tier: HandTier }) {
     Array.from({ length: SHOWER_COUNT }, (_, i) => ({
       color: DENOMINATIONS[i % DENOMINATIONS.length].color,
       left: Math.random() * 100,
-      delay: SHOWER_DELAY + Math.random() * 1.3,
+      delay: ROYAL_PAUSE + Math.random() * 1.3,
       duration: 1 + Math.random() * 0.7,
       size: 26 + Math.random() * 20,
       spin: Math.random() * 720 - 360,

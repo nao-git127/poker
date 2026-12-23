@@ -5,39 +5,22 @@ import { BeginnerGuide } from './components/BeginnerGuide';
 import { HandReadout } from './components/HandReadout';
 import { HandRevealEffect } from './components/HandRevealEffect';
 import { ResultPanel } from './components/ResultPanel';
+import { SoundToggle } from './components/SoundToggle';
 import { Table } from './components/Table';
 import { getLegalActions, getTotalPot, isRunout } from './engine/gameState';
 import { getAdvice } from './game/advice';
 import { describeCurrentHand } from './game/handText';
 import { summarizeResult } from './game/resultText';
 import { visibleGame } from './game/session';
+import { useGameSounds } from './game/useGameSounds';
 import { useSession } from './game/useSession';
-
-const ASSIST_KEY = 'poker.assist';
-
-/** 初心者アシストの設定。保存できない環境でも動くようにする */
-function useAssist(): [boolean, () => void] {
-  const [assist, setAssist] = useState(() => {
-    try {
-      return localStorage.getItem(ASSIST_KEY) !== 'off';
-    } catch {
-      return true;
-    }
-  });
-  const toggle = () => {
-    setAssist(!assist);
-    try {
-      localStorage.setItem(ASSIST_KEY, assist ? 'off' : 'on');
-    } catch {
-      // 保存できなくても、このページを開いている間は有効
-    }
-  };
-  return [assist, toggle];
-}
+import { useStoredFlag } from './game/useStoredFlag';
 
 export function App() {
   const { session, act, nextHand } = useSession();
-  const [assist, toggleAssist] = useAssist();
+  const [assist, toggleAssist] = useStoredFlag('poker.assist');
+  const [soundOn, toggleSound] = useStoredFlag('poker.sound');
+  useGameSounds(session, soundOn);
   const [guideOpen, setGuideOpen] = useState(false);
 
   const game = visibleGame(session);
@@ -62,19 +45,20 @@ export function App() {
       >
         <header className="flex items-center justify-between gap-2 px-1 pb-2">
           <div className="flex items-baseline gap-3">
-            <h1 className="font-display text-lg leading-none whitespace-nowrap">てざわりポーカー</h1>
+            <h1 className="font-display text-base leading-none max-[380px]:text-sm sm:text-lg whitespace-nowrap">てざわりポーカー</h1>
             <p className="hidden text-xs text-sage tabular-nums sm:block">
               第{game.handNumber}ハンド　ブラインド {game.smallBlind} / {game.bigBlind}
             </p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center sm:gap-1">
+            <SoundToggle on={soundOn} onToggle={toggleSound} />
             {assist && (
               <button
                 type="button"
                 onClick={() => setGuideOpen(!guideOpen)}
                 aria-expanded={guideOpen}
                 aria-controls="hand-guide"
-                className="min-h-10 rounded-md px-2 text-sm font-bold whitespace-nowrap hover:text-brass"
+                className="min-h-10 rounded-md px-1.5 text-sm font-bold whitespace-nowrap sm:px-2 hover:text-brass"
               >
                 役の一覧
               </button>
@@ -84,7 +68,7 @@ export function App() {
               role="switch"
               aria-checked={assist}
               onClick={toggleAssist}
-              className="flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-bold whitespace-nowrap"
+              className="flex min-h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-bold whitespace-nowrap sm:px-2"
             >
               <span>
                 <span className="hidden sm:inline">初心者</span>アシスト

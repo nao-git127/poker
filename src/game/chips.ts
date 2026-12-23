@@ -27,3 +27,12 @@ export function amountToColumns(amount: number): ChipColumn[] {
     return count > 0 ? [{ color, count }] : [];
   });
 }
+
+const MAX_TOSSED = 7;
+
+/** 一度に投げて見せるチップ（高額な順、多すぎるときは一部だけ） */
+export function tossedChips(amount: number): ChipColor[] {
+  return amountToColumns(amount)
+    .flatMap(({ color, count }) => Array.from({ length: count }, () => color))
+    .slice(0, MAX_TOSSED);
+}

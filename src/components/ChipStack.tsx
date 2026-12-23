@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { amountToColumns, type ChipColor } from '../game/chips';
+import { amountToColumns, tossedChips, type ChipColor } from '../game/chips';
 import type { Point } from '../game/layout';
+import { GATHER_DURATION, TOSS_DURATION, tossDelay } from '../game/timing';
 
 /** [面, 側面, 縁の模様] */
 const COLORS: Readonly<Record<ChipColor, readonly [string, string, string]>> = {
@@ -81,11 +82,6 @@ export function AmountTag({ amount }: { amount: number }) {
   );
 }
 
-const TOSS_SECONDS = 0.5;
-/** 続けて投げるチップの間隔。CLAUDE.md の着地音のずれ（25〜60ms）と同じ範囲にそろえる */
-const TOSS_STAGGER = 0.045;
-const MAX_TOSSED = 7;
-
 interface BetSpotProps {
   readonly amount: number;
   readonly size: number;
@@ -99,13 +95,11 @@ interface BetSpotProps {
 export function BetSpot({ amount, size, at, from, pot }: BetSpotProps) {
   const [landed, setLanded] = useState(0);
   const tossed = amount - landed;
-  const chips = amountToColumns(Math.max(0, tossed))
-    .flatMap(({ color, count }) => Array.from({ length: count }, () => color))
-    .slice(0, MAX_TOSSED);
+  const chips = tossedChips(Math.max(0, tossed));
 
   useEffect(() => {
     if (tossed === 0) return;
-    const delay = tossed > 0 ? (TOSS_SECONDS + chips.length * TOSS_STAGGER) * 1000 : 0;
+    const delay = tossed > 0 ? (TOSS_DURATION + tossDelay(chips.length)) * 1000 : 0;
     const timer = setTimeout(() => setLanded(amount), delay);
     return () => clearTimeout(timer);
   }, [amount, tossed, chips.length]);
@@ -122,7 +116,7 @@ export function BetSpot({ amount, size, at, from, pot }: BetSpotProps) {
             key="stack"
             className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
             exit={{ left: pot.x - at.x, top: pot.y - at.y, opacity: 0 }}
-            transition={{ duration: 0.42, ease: [0.4, 0, 0.2, 1], opacity: { delay: 0.3, duration: 0.12 } }}
+            transition={{ duration: GATHER_DURATION, ease: [0.4, 0, 0.2, 1], opacity: { delay: 0.3, duration: 0.12 } }}
             style={{ left: 0, top: 0 }}
           >
             <ChipStack amount={resting} size={size} />
@@ -143,10 +137,10 @@ export function BetSpot({ amount, size, at, from, pot }: BetSpotProps) {
             opacity: [1, 1, 1],
           }}
           transition={{
-            duration: TOSS_SECONDS,
-            delay: i * TOSS_STAGGER,
-            x: { duration: TOSS_SECONDS, delay: i * TOSS_STAGGER, ease: 'linear' },
-            y: { duration: TOSS_SECONDS, delay: i * TOSS_STAGGER, ease: ['easeOut', 'easeIn'] },
+            duration: TOSS_DURATION,
+            delay: tossDelay(i),
+            x: { duration: TOSS_DURATION, delay: tossDelay(i), ease: 'linear' },
+            y: { duration: TOSS_DURATION, delay: tossDelay(i), ease: ['easeOut', 'easeIn'] },
           }}
         >
           <Chip color={color} size={size} />
