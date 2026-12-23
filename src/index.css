@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+
+/* 横向きのスマホ。操作欄をテーブルの右へ移す */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+
+@theme {
+  --color-felt: #0f2e22;
+  --color-felt-deep: #071a13;
+  --color-ivory: #faf8f5;
+  --color-ivory-shade: #e4ddd0;
+  --color-suit-red: #c92a2a;
+  --color-suit-black: #1a1d20;
+  --color-brass: #d1aa62;
+  --color-sage: #a9bfb1;
+  --color-walnut: #3b2418;
+  --color-walnut-deep: #1f120b;
+  --font-sans: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --font-display: 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-card: 'Besley Variable', 'Rockwell', serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-felt-deep);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-variant-emoji: text;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* 部屋の床。テーブルの外側 */
+  .room {
+    background: radial-gradient(120% 90% at 50% 30%, #0c241b 0%, #06140f 60%, #030a07 100%);
+  }
+
+  /* 革張りの縁。内側へ落ちる影でフェルトが一段低く見える */
+  .rail {
+    background: linear-gradient(#5a3826, var(--color-walnut) 22%, var(--color-walnut-deep));
+    box-shadow:
+      inset 0 2px 1px rgb(255 226 190 / 0.22),
+      inset 0 -3px 6px rgb(0 0 0 / 0.5),
+      0 24px 50px -12px rgb(0 0 0 / 0.75);
+  }
+  .felt {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(75% 85% at 50% 42%, #184634 0%, var(--color-felt) 48%, var(--color-felt-deep) 100%);
+    box-shadow:
+      inset 0 10px 28px rgb(0 0 0 / 0.65),
+      inset 0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+  .felt-line {
+    border: 1.5px solid rgb(209 170 98 / 0.2);
+  }
+
+  .card-face {
+    background: linear-gradient(155deg, #fffefb, var(--color-ivory) 45%, #efe9de);
+    box-shadow: inset 0 0 0 0.5px rgb(80 60 30 / 0.35);
+  }
+  .card-back {
+    background:
+      repeating-linear-gradient(45deg, rgb(250 248 245 / 0.13) 0 1px, transparent 1px 0.09em),
+      repeating-linear-gradient(-45deg, rgb(250 248 245 / 0.13) 0 1px, transparent 1px 0.09em),
+      linear-gradient(155deg, #8c2f2c, #64201f);
+    box-shadow:
+      inset 0 0 0 0.055em var(--color-ivory),
+      inset 0 0 0 0.075em rgb(60 15 15 / 0.7);
+  }
+  .card-shadow {
+    box-shadow:
+      0 0.02em 0.03em rgb(0 0 0 / 0.5),
+      0 0.09em 0.16em rgb(0 0 0 / 0.35);
+  }
+
+  .plate {
+    background: linear-gradient(#4a2e1f, #2a190f);
+    box-shadow:
+      inset 0 1px 0 rgb(255 226 190 / 0.2),
+      inset 0 -1px 2px rgb(0 0 0 / 0.5),
+      0 6px 12px -3px rgb(0 0 0 / 0.65);
+  }
+
+  /* 押すと沈む厚みのあるボタン。--top/--side で素材を変える */
+  .key {
+    --lift: 5px;
+    background: var(--top);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 var(--lift) 0 var(--side),
+      0 calc(var(--lift) + 5px) 10px rgb(0 0 0 / 0.45);
+    transform: translateY(0);
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out,
+      filter 150ms;
+  }
+  .key:hover {
+    filter: brightness(1.07);
+  }
+  .key:active {
+    --lift: 1px;
+    transform: translateY(4px);
+  }
+  .key-leather {
+    --top: linear-gradient(#523424, #3c2418);
+    --side: #1c0f08;
+    color: var(--color-ivory);
+  }
+  .key-ivory {
+    --top: linear-gradient(#fffdf8, #ebe4d6);
+    --side: #a89a80;
+    color: var(--color-suit-black);
+  }
+  .key-clay {
+    --top: linear-gradient(#b93a36, #962a28);
+    --side: #571514;
+    color: var(--color-ivory);
+  }
+
+  .raise-slider {
+    appearance: none;
+    height: 32px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .raise-slider::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+    background: #050f0b;
+    box-shadow:
+      inset 0 2px 3px rgb(0 0 0 / 0.8),
+      0 1px 0 rgb(255 255 255 / 0.1);
+  }
+  .raise-slider::-moz-range-track {
+    height: 8px;
+    border-radius: 4px;
+    background: #050f0b;
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.8);
+  }
+  .raise-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: url('/favicon.svg') center / cover;
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.6);
+  }
+  .raise-slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: url('/favicon.svg') center / cover;
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.6);
+  }
+}

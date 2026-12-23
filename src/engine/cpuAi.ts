@@ -83,6 +83,7 @@ interface CpuView {
   readonly pot: number;
   readonly stack: number;
   readonly currentBet: number;
+  readonly smallBlind: number;
   readonly bigBlind: number;
   readonly opponentCount: number;
   readonly hasActedThisStreet: boolean;
@@ -102,6 +103,7 @@ function createView(state: GameState): CpuView {
     pot: getTotalPot(state),
     stack: player.stack,
     currentBet: state.currentBet,
+    smallBlind: state.smallBlind,
     bigBlind: state.bigBlind,
     opponentCount: state.players.filter(
       (p) => p !== player && (p.status === 'active' || p.status === 'all-in'),
@@ -242,11 +244,13 @@ const checkOrFold = (legal: LegalActions): PlayerAction =>
 
 /**
  * 目標額を合法な範囲に収めたレイズ。できなければ null。
+ * 読みやすいよう、額はSBの倍数に丸める。
  * チップの6割以上を使うなら半端に残さずオールインとし、強い手のときだけ許す。
  */
 function tryRaise(view: CpuView, target: number, canCommitStack: boolean): PlayerAction | null {
-  const { legal, stack } = view;
-  const amount = Math.max(Math.round(target), legal.minRaiseTo);
+  const { legal, stack, smallBlind } = view;
+  const rounded = Math.round(target / smallBlind) * smallBlind;
+  const amount = Math.max(rounded, legal.minRaiseTo);
   const alreadyBet = legal.maxRaiseTo - stack;
   if (amount - alreadyBet >= stack * 0.6) {
     return canCommitStack && legal.canAllIn ? { type: 'all-in' } : null;
